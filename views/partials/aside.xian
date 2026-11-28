@@ -1,7 +1,7 @@
 <aside class="w-full shrink-0 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:overflow-hidden" style="background: linear-gradient(160deg, #C4136A 0%, #8a0d4a 100%);">
   <div class="flex h-full flex-col p-5">
     <a href="{{#if isAdmin}}/admin{{else}}/dashboard{{/if}}" class="flex items-center gap-3 mb-10">
-      <span class="grid h-11 w-11 place-items-center rounded-xl bg-white text-dali-600 font-black text-xl shadow-lg">D</span>
+      {{> logo}}
       <div>
         <div class="text-white font-bold text-lg leading-none">DALICheck</div>
         <div class="text-dali-200 text-xs mt-0.5">Grocery Monitor</div>
@@ -20,8 +20,11 @@
         <a href="/admin"       class="sidebar-link {{#if activeAdmin}}sidebar-link-active{{/if}}">
           <span class="text-lg w-5 text-center">&#9783;</span><span>Products</span>
         </a>
+        <a href="/admin/archive" class="sidebar-link {{#if activeArchive}}sidebar-link-active{{/if}}">
+          <span class="text-lg w-5 text-center">&#9638;</span><span>Archive</span>
+        </a>
         <a href="/monitor"     class="sidebar-link {{#if activeMonitor}}sidebar-link-active{{/if}}">
-          <span class="text-lg w-5 text-center">&#9888;</span><span>Expiry Monitor</span>
+          <span class="text-lg w-5 text-center" aria-hidden="true">&#9888;&#65038;</span><span>Expiry Monitor</span>
         </a>
         <a href="/admin/users" class="sidebar-link {{#if activeUsers}}sidebar-link-active{{/if}}">
           <span class="text-lg w-5 text-center">&#9965;</span><span>Users</span>
@@ -34,7 +37,7 @@
           <span class="text-lg w-5 text-center">&#9634;</span><span>Products</span>
         </a>
         <a href="/monitor"   class="sidebar-link {{#if activeMonitor}}sidebar-link-active{{/if}}">
-          <span class="text-lg w-5 text-center">&#9888;</span><span>Expiry Monitor</span>
+          <span class="text-lg w-5 text-center" aria-hidden="true">&#9888;&#65038;</span><span>Expiry Monitor</span>
         </a>
       {{/if}}
     </nav>
@@ -50,7 +53,7 @@
         </div>
       </div>
       <button type="button" data-open-logout class="sidebar-link w-full text-left text-red-200 hover:bg-red-500 hover:bg-opacity-30 hover:text-white">
-        <span class="text-lg w-5 text-center">&#8617;</span><span>Log out</span>
+        <span class="text-lg w-5 text-center" aria-hidden="true">&#8617;&#65038;</span><span>Log out</span>
       </button>
     </div>
   </div>
@@ -61,7 +64,7 @@
   <div role="dialog" aria-modal="true" aria-labelledby="logout-title"
        class="w-full max-w-md translate-y-4 rounded-3xl bg-white p-6 shadow-2xl transition-transform duration-200" data-logout-panel>
     <div class="flex items-start gap-4">
-      <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-dali-100 text-2xl text-dali-600">&#8617;</div>
+      <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-dali-100 text-2xl text-dali-600" aria-hidden="true">&#8617;&#65038;</div>
       <div>
         <h2 id="logout-title" class="text-xl font-bold text-slate-900">Log out?</h2>
         <p class="mt-1 text-sm leading-6 text-slate-500">Are you sure you want to end your current session?</p>

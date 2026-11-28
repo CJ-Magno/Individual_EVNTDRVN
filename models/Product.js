@@ -17,6 +17,8 @@ export const Product = sequelize.define("Product", {
     allowNull: false,
     defaultValue: "good",
   },
+  archived:        { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+  archivedAt:      { type: DataTypes.DATE, allowNull: true },
 });
 
 export { sequelize };

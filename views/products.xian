@@ -45,9 +45,14 @@
                 <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-500">
                   <div><span class="font-semibold text-slate-700">Price:</span> ₱{{price}}</div>
                   <div><span class="font-semibold text-slate-700">Stock:</span> {{stock}}</div>
+                  <div><span class="font-semibold text-slate-700">Added:</span> {{addedDate}}</div>
                   <div><span class="font-semibold text-slate-700">Expires:</span> {{expirationDate}}</div>
                   {{#if isExpired}}
-                    <div class="text-red-500 font-semibold">Expired {{daysLeft}}d ago</div>
+                    {{#if (lt daysLeft 0)}}
+                      <div class="text-red-500 font-semibold">Expired {{daysAgo}}d ago</div>
+                    {{else}}
+                      <div class="text-red-500 font-semibold">Pull from shelf</div>
+                    {{/if}}
                   {{else}}
                     <div class="{{#if isWarning}}text-amber-600{{else}}text-emerald-600{{/if}} font-semibold">{{daysLeft}}d remaining</div>
                   {{/if}}

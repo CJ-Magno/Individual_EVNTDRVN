@@ -10,12 +10,17 @@ export const resetPassword = async (req, res) => {
   const email = req.body.email?.trim().toLowerCase();
   const password = req.body.password;
   if (!email || !password || password.length < 6) {
-    return res.status(400).send("Email and a password of at least 6 characters are required.");
+    req.flash("error_msg", "Enter a valid email and a password of at least 6 characters.");
+    return res.redirect("/forgot-password");
   }
   const user = await User.findOne({ where: { email } });
-  if (!user) return res.status(404).send("No account was found with that email.");
+  if (!user) {
+    req.flash("error_msg", "No account was found with that email.");
+    return res.redirect("/forgot-password");
+  }
   user.password = await bcrypt.hash(password, 10);
   await user.save();
+  req.flash("success_msg", "Your password was reset successfully. You can now sign in.");
   res.redirect("/login");
 };
 
@@ -27,11 +32,20 @@ export const dashboardPage = (req, res) => {
 export const loginUser = async (req, res) => {
   const email = req.body.email?.trim().toLowerCase();
   const { password } = req.body;
-  if (!email || !password) return res.status(400).send("Email and password are required.");
+  if (!email || !password) {
+    req.flash("error_msg", "Email and password are required.");
+    return res.redirect("/login");
+  }
   const user = await User.findOne({ where: { email } });
-  if (!user) return res.send("User not found.");
+  if (!user) {
+    req.flash("error_msg", "User not found.");
+    return res.redirect("/login");
+  }
   const match = await bcrypt.compare(password, user.password);
-  if (!match) return res.send("Incorrect password.");
+  if (!match) {
+    req.flash("error_msg", "Incorrect password.");
+    return res.redirect("/login");
+  }
   req.session.userId   = user.id;
   req.session.userRole = user.role;
   req.session.userName = user.name;
@@ -43,10 +57,14 @@ export const registerUser = async (req, res) => {
   const email = req.body.email?.trim().toLowerCase();
   const { password, role } = req.body;
   if (!name || !email || !password || password.length < 6) {
-    return res.status(400).send("Name, email, and a password of at least 6 characters are required.");
+    req.flash("error_msg", "Name, email, and a password of at least 6 characters are required.");
+    return res.redirect("/register");
   }
   const existingUser = await User.findOne({ where: { email } });
-  if (existingUser) return res.status(409).send("An account with that email already exists.");
+  if (existingUser) {
+    req.flash("error_msg", "An account with that email already exists.");
+    return res.redirect("/register");
+  }
   const selectedRole = ["admin", "staff"].includes(role) ? role : "customer";
   const hashed = await bcrypt.hash(password, 10);
   const user = await User.create({ name, email, password: hashed, role: selectedRole });

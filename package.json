@@ -25,6 +25,7 @@
     "bcrypt": "^5.1.0",
     "express-session": "^1.17.3",
     "connect-flash": "^0.1.1",
+    "dotenv": "^16.4.7",
     "hbs": "^4.2.0",
     "multer": "^2.0.2",
     "mysql2": "^3.9.2",

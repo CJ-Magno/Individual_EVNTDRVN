@@ -7,13 +7,12 @@ import fs from "fs";
 import hbs from "hbs";
 import { fileURLToPath, pathToFileURL } from "url";
 import { dirname } from "path";
+import { config } from "./config/env.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
 
 const app  = express();
-const PORT = process.env.PORT || 3000;
-
 hbs.registerHelper("eq",  (a, b) => a === b);
 hbs.registerHelper("ne",  (a, b) => a !== b);
 hbs.registerHelper("lt",  (a, b) => a < b);
@@ -27,7 +26,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(process.cwd(), "public")));
 
 app.use(session({
-  secret: "dalicheck-secret-key",
+  name: config.session.cookieName,
+  secret: config.session.secret,
   resave: false,
   saveUninitialized: false,
 }));
@@ -71,7 +71,7 @@ app.use("/", router);
 
 export default app;
 
-export const startServer = (port = PORT) => new Promise((resolve, reject) => {
+export const startServer = (port = config.port) => new Promise((resolve, reject) => {
   const server = app.listen(port, () => {
     console.log(`🛒 DALICheck running at http://localhost:${port}`);
     resolve(server);

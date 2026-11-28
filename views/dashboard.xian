@@ -26,11 +26,12 @@
           <div class="bg-amber-50 rounded-2xl border border-amber-200 p-5 shadow-sm">
             <p class="text-xs font-bold uppercase tracking-widest text-amber-700 mb-3">Near Expiry</p>
             <p class="text-4xl font-black text-amber-600">{{warning}}</p>
-            <p class="text-xs text-amber-600 mt-1">Within 7 days</p>
+            <p class="text-xs text-amber-600 mt-1">Expiring in 1 to 2 months</p>
           </div>
           <div class="bg-red-50 rounded-2xl border border-red-200 p-5 shadow-sm">
             <p class="text-xs font-bold uppercase tracking-widest text-red-600 mb-3">Expired</p>
             <p class="text-4xl font-black text-red-600">{{expired}}</p>
+            <p class="text-xs text-red-600 mt-1">Expired or within 1 month of expiry</p>
           </div>
         </div>
 
@@ -40,7 +41,7 @@
             <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
               <div>
                 <h2 class="font-bold text-slate-900">Near Expiry</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Expiring within 7 days</p>
+                <p class="text-xs text-slate-500 mt-0.5">Expiring in 1 to 2 months</p>
               </div>
               <a href="/monitor?filter=warning" class="text-xs font-semibold text-dali-600 hover:underline">View all</a>
             </div>
@@ -64,22 +65,22 @@
                 {{/each}}
               </div>
             {{else}}
-              <p class="px-6 py-10 text-center text-slate-400 text-sm">No products expiring in the next 7 days.</p>
+              <p class="px-6 py-10 text-center text-slate-400 text-sm">No products are in the 1-to-2-month expiry window.</p>
             {{/if}}
           </section>
 
-          <!-- Recently Expired -->
+          <!-- Products to remove from shelves -->
           <section class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
               <div>
-                <h2 class="font-bold text-slate-900">Recently Expired</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Requires immediate attention</p>
+                <h2 class="font-bold text-slate-900">Expired / Due for Removal</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Expired or expiring within 1 month</p>
               </div>
               <a href="/monitor?filter=expired" class="text-xs font-semibold text-dali-600 hover:underline">View all</a>
             </div>
-            {{#if recentExpired.length}}
+            {{#if dueForRemoval.length}}
               <div class="divide-y divide-slate-50">
-                {{#each recentExpired}}
+                {{#each dueForRemoval}}
                   <div class="flex items-center gap-3 px-6 py-3.5">
                     {{#if image}}
                       <img src="{{image}}" alt="{{name}}" class="h-10 w-10 rounded-lg object-cover shrink-0">
@@ -91,13 +92,13 @@
                       <p class="text-xs text-slate-500">{{category}} &bull; Exp: {{expirationDate}}</p>
                     </div>
                     <span class="shrink-0 rounded-full px-3 py-1 text-xs font-bold bg-red-100 text-red-700">
-                      {{daysAgo}}d ago
+                      {{#if isPastDate}}{{daysAgo}}d past date{{else}}Pull now{{/if}}
                     </span>
                   </div>
                 {{/each}}
               </div>
             {{else}}
-              <p class="px-6 py-10 text-center text-slate-400 text-sm">No expired products found.</p>
+              <p class="px-6 py-10 text-center text-slate-400 text-sm">No products need to be removed right now.</p>
             {{/if}}
           </section>
         </div>

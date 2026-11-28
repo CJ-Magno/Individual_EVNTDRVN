@@ -1,5 +1,6 @@
 {{> head}}
 <body style="margin:0; min-height:100vh; display:flex; background:#f9f0f5;">
+  {{> notifications}}
 
   <!-- Left art panel -->
   <div style="width:46%; min-height:100vh; background:linear-gradient(155deg,#C4136A 0%,#7a0942 100%); display:flex; flex-direction:column; justify-content:space-between; padding:48px 6vw; position:relative; overflow:hidden;" class="hidden lg:flex flex-col">
@@ -7,7 +8,7 @@
     <div style="position:absolute;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.04);left:-80px;bottom:-60px;"></div>
 
     <div class="flex items-center gap-3 relative z-10">
-      <div style="background:#fff;color:#C4136A;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.2);">D</div>
+      {{> logo}}
       <div>
         <div style="color:#fff;font-size:22px;font-weight:800;line-height:1;">DALICheck</div>
         <div style="color:rgba(255,255,255,.65);font-size:12px;">Everyday Grocery Monitor</div>
@@ -31,7 +32,7 @@
   <div style="flex:1;display:grid;place-items:center;padding:40px 32px;background:#fff;">
     <div style="width:min(360px,100%);">
       <div class="lg:hidden flex items-center gap-2 mb-8">
-        <div style="background:#C4136A;color:#fff;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-weight:900;">D</div>
+        {{> logo}}
         <span style="font-weight:800;font-size:18px;">DALICheck</span>
       </div>
 

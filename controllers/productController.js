@@ -2,8 +2,9 @@ import { Op } from "sequelize";
 import { Product, sequelize } from "../models/Product.js";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { daysUntilExpiration, getExpirationStatus, getExpiryBoundaries } from "../utils/expiration.js";
 
-await sequelize.sync();
+await sequelize.sync({ alter: true });
 
 const removeImage = async (image) => {
   if (!image?.startsWith("/uploads/")) return;
@@ -11,19 +12,19 @@ const removeImage = async (image) => {
 };
 
 const computeStatus = (expirationDate) => {
-  const now = new Date(); now.setHours(0,0,0,0);
-  const exp = new Date(expirationDate); exp.setHours(0,0,0,0);
-  const days = Math.ceil((exp - now) / 86400000);
-  if (days < 0)  return "expired";
-  if (days <= 7) return "warning";
-  return "good";
+  return getExpirationStatus(expirationDate);
 };
 
 const enrichProduct = (p) => {
   const obj = p.toJSON();
-  const now = new Date(); now.setHours(0,0,0,0);
-  const exp = new Date(obj.expirationDate); exp.setHours(0,0,0,0);
-  obj.daysLeft = Math.ceil((exp - now) / 86400000);
+  obj.addedDate = new Date(obj.createdAt).toLocaleDateString("en-PH", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "Asia/Manila",
+  });
+  obj.daysLeft = daysUntilExpiration(obj.expirationDate);
+  obj.daysAgo = Math.abs(obj.daysLeft);
   obj.status   = computeStatus(obj.expirationDate);
   obj.isExpired = obj.status === "expired";
   obj.isWarning = obj.status === "warning";
@@ -34,16 +35,15 @@ const enrichProduct = (p) => {
 
 export const monitorPage = async (req, res) => {
   const filter = req.query.filter || "all";
-  const now = new Date(); now.setHours(0,0,0,0);
-  const warn = new Date(now); warn.setDate(warn.getDate() + 7);
+  const { oneMonth, twoMonths } = getExpiryBoundaries();
 
-  const where = {};
-  if (filter === "expired") where.expirationDate = { [Op.lt]: now };
-  else if (filter === "warning") where.expirationDate = { [Op.between]: [now, warn] };
-  else if (filter === "good") where.expirationDate = { [Op.gt]: warn };
+  const where = { archived: false };
+  if (filter === "expired") where.expirationDate = { [Op.lte]: oneMonth };
+  else if (filter === "warning") where.expirationDate = { [Op.gt]: oneMonth, [Op.lte]: twoMonths };
+  else if (filter === "good") where.expirationDate = { [Op.gt]: twoMonths };
   else if (filter === "recalled") where.qualityStatus = "recalled";
 
-  const products = await Product.findAll({ where, order: [["expirationDate", "ASC"]] });
+  const products = await Product.findAll({ where, order: [["createdAt", "ASC"], ["id", "ASC"]] });
 
   res.render("monitor", {
     title: "Expiry Monitor",
@@ -57,7 +57,7 @@ export const monitorPage = async (req, res) => {
 };
 
 export const productList = async (req, res) => {
-  const products = await Product.findAll({ order: [["createdAt", "DESC"]] });
+  const products = await Product.findAll({ where: { archived: false }, order: [["createdAt", "ASC"], ["id", "ASC"]] });
   res.render("products", {
     title: "Products",
     products: products.map(enrichProduct),
@@ -69,7 +69,7 @@ export const productList = async (req, res) => {
 };
 
 export const adminProducts = async (req, res) => {
-  const products = await Product.findAll({ order: [["createdAt", "DESC"]] });
+  const products = await Product.findAll({ where: { archived: false }, order: [["createdAt", "ASC"], ["id", "ASC"]] });
   res.render("admin", {
     title: "Product Management",
     products: products.map(enrichProduct),
@@ -146,11 +146,34 @@ export const updateProduct = async (req, res) => {
 export const deleteProduct = async (req, res) => {
   const product = await Product.findByPk(req.params.id);
   if (!product) return res.status(404).send("Product not found.");
-  const image = product.image;
-  await product.destroy();
-  await removeImage(image);
-  req.flash("error_msg", "Product deleted.");
+  product.archived = true;
+  product.archivedAt = new Date();
+  await product.save();
+  req.flash("success_msg", "Product archived successfully.");
   res.redirect("/admin");
+};
+
+export const archivedProducts = async (req, res) => {
+  const products = await Product.findAll({
+    where: { archived: true },
+    order: [["archivedAt", "DESC"]],
+  });
+  res.render("archive", {
+    title: "Archived Products",
+    products: products.map(enrichProduct),
+    isAdmin: true,
+    userName: req.session.userName,
+  });
+};
+
+export const restoreProduct = async (req, res) => {
+  const product = await Product.findByPk(req.params.id);
+  if (!product) return res.status(404).send("Product not found.");
+  product.archived = false;
+  product.archivedAt = null;
+  await product.save();
+  req.flash("success_msg", "Product restored successfully.");
+  res.redirect("/admin/archive");
 };
 
 export const updateStatus = async (req, res) => {

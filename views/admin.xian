@@ -16,6 +16,11 @@
               <span class="text-xs text-slate-500 block">Total</span>
               <strong class="text-2xl text-slate-900">{{products.length}}</strong>
             </div>
+            <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+              <span class="text-slate-400">&#128269;</span>
+              <input id="product-search" type="search" placeholder="Search products..."
+                class="w-44 bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400">
+            </label>
             <button type="button" data-open-add class="rounded-xl px-5 py-3 font-semibold text-white shadow-lg transition hover:opacity-90" style="background:#C4136A;">+ Add Product</button>
           </div>
         </div>
@@ -23,23 +28,29 @@
         <!-- Product list -->
         <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
           {{#if products.length}}
-            <div class="overflow-x-auto">
-              <table class="w-full min-w-[900px] text-left">
+            <div class="overflow-hidden">
+              <table class="w-full table-fixed text-left">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                   <tr>
-                    <th class="px-5 py-4">Product</th>
-                    <th class="px-5 py-4">Category</th>
-                    <th class="px-5 py-4">Price</th>
-                    <th class="px-5 py-4">Stock</th>
-                    <th class="px-5 py-4">Expiration</th>
-                    <th class="px-5 py-4">Status</th>
-                    <th class="px-5 py-4">Actions</th>
+                    <th class="w-[18%] px-3 py-4">Product</th>
+                    <th class="w-[13%] px-3 py-4">Added</th>
+                    <th class="w-[10%] px-3 py-4">Category</th>
+                    <th class="w-[8%] px-3 py-4">Price</th>
+                    <th class="w-[7%] px-3 py-4">Stock</th>
+                    <th class="w-[18%] px-3 py-4">Expiration</th>
+                    <th class="w-[11%] px-3 py-4">Status</th>
+                    <th class="w-[15%] px-3 py-4">Actions</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                   {{#each products}}
-                    <tr class="hover:bg-slate-50 transition">
-                      <td class="px-5 py-4">
+                    <tr data-product-row
+                      data-product-name="{{name}}"
+                      data-product-category="{{category}}"
+                      data-product-supplier="{{supplier}}"
+                      data-product-barcode="{{barcode}}"
+                      class="hover:bg-slate-50 transition">
+                      <td class="px-3 py-4">
                         <div class="flex items-center gap-3">
                           {{#if image}}
                             <img src="{{image}}" alt="{{name}}" class="h-10 w-10 rounded-lg object-cover shrink-0">
@@ -52,18 +63,23 @@
                           </div>
                         </div>
                       </td>
-                      <td class="px-5 py-4 text-sm text-slate-600">{{category}}</td>
-                      <td class="px-5 py-4 text-sm font-semibold text-slate-900">₱{{price}}</td>
-                      <td class="px-5 py-4 text-sm text-slate-700">{{stock}}</td>
-                      <td class="px-5 py-4">
+                      <td class="px-3 py-4 text-sm text-slate-500">{{addedDate}}</td>
+                      <td class="px-3 py-4 text-sm text-slate-600">{{category}}</td>
+                      <td class="px-3 py-4 text-sm font-semibold text-slate-900">₱{{price}}</td>
+                      <td class="px-3 py-4 text-sm text-slate-700">{{stock}}</td>
+                      <td class="px-3 py-4">
                         <p class="text-sm text-slate-900 font-semibold">{{expirationDate}}</p>
                         {{#if isExpired}}
-                          <p class="text-xs text-red-500">{{daysLeft}}d ago</p>
+                          {{#if (lt daysLeft 0)}}
+                            <p class="text-xs text-red-500">Expired {{daysAgo}}d ago</p>
+                          {{else}}
+                            <p class="text-xs text-red-500">Pull from shelf · {{daysLeft}}d to expiry</p>
+                          {{/if}}
                         {{else}}
                           <p class="text-xs {{#if isWarning}}text-amber-600{{else}}text-emerald-600{{/if}}">{{daysLeft}}d left</p>
                         {{/if}}
                       </td>
-                      <td class="px-5 py-4">
+                      <td class="px-3 py-4">
                         {{#if isRecalled}}
                           <span class="rounded-full px-3 py-1 text-xs font-bold status-recalled">Recalled</span>
                         {{else if isExpired}}
@@ -74,11 +90,11 @@
                           <span class="rounded-full px-3 py-1 text-xs font-bold status-good">Good</span>
                         {{/if}}
                       </td>
-                      <td class="px-5 py-4">
-                        <div class="flex gap-2">
-                          <button type="button" data-open-edit="{{id}}" class="rounded-lg bg-dali-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-dali-700">Edit</button>
-                          <form action="/admin/products/{{id}}/delete" method="POST" onsubmit="return confirm('Delete {{name}}?');">
-                            <button class="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100">Delete</button>
+                      <td class="px-3 py-4">
+                        <div class="flex gap-1">
+                          <button type="button" data-open-edit="{{id}}" class="rounded-lg bg-dali-600 px-2 py-1.5 text-xs font-semibold text-white hover:bg-dali-700">Edit</button>
+                          <form action="/admin/products/{{id}}/delete" method="POST" data-archive-form>
+                            <button type="button" data-open-archive="{{name}}" class="rounded-lg bg-amber-50 px-2 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-100">Archive</button>
                           </form>
                         </div>
                         {{> edit-product-modal}}
@@ -94,6 +110,26 @@
         </section>
       </div>
     </main>
+  </div>
+
+  <!-- Archive Confirmation Modal -->
+  <div data-archive-modal class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/70 p-4 opacity-0 transition-opacity duration-200" aria-hidden="true">
+    <div role="dialog" aria-modal="true" aria-labelledby="archive-modal-title"
+      class="w-full max-w-md translate-y-4 rounded-3xl bg-white p-6 shadow-2xl transition-transform duration-200" data-archive-panel>
+      <div class="flex items-start gap-4">
+        <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-100 text-2xl text-amber-700">&#9638;</div>
+        <div>
+          <h2 id="archive-modal-title" class="text-xl font-bold text-slate-900">Archive product?</h2>
+          <p class="mt-1 text-sm leading-6 text-slate-500">
+            <span data-archive-product-name></span> will be moved to the Archive and removed from the active product catalog.
+          </p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" data-close-archive class="rounded-xl border border-slate-200 px-4 py-2.5 font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button type="button" data-confirm-archive class="rounded-xl bg-amber-600 px-4 py-2.5 font-semibold text-white hover:bg-amber-700">Archive</button>
+      </div>
+    </div>
   </div>
 
   <!-- Add Product Modal -->
@@ -154,6 +190,62 @@
   </div>
 
   <script>
+    const productSearch = document.getElementById("product-search");
+    const productRows = [...document.querySelectorAll("[data-product-row]")];
+
+    productSearch?.addEventListener("input", () => {
+      const query = productSearch.value.trim().toLowerCase();
+
+      productRows.forEach(row => {
+        const searchableText = [
+          row.dataset.productName,
+          row.dataset.productCategory,
+          row.dataset.productSupplier,
+          row.dataset.productBarcode,
+        ].filter(Boolean).join(" ").toLowerCase();
+
+        row.classList.toggle("hidden", !searchableText.includes(query));
+      });
+    });
+
+    (() => {
+      const modal = document.querySelector("[data-archive-modal]");
+      const panel = modal?.querySelector("[data-archive-panel]");
+      const nameText = modal?.querySelector("[data-archive-product-name]");
+      let activeForm = null;
+
+      const closeArchive = () => {
+        if (!modal) return;
+        modal.classList.remove("flex", "opacity-100");
+        modal.classList.add("hidden");
+        modal.setAttribute("aria-hidden", "true");
+        panel?.classList.add("translate-y-4");
+        activeForm = null;
+      };
+
+      document.addEventListener("click", e => {
+        const open = e.target.closest("[data-open-archive]");
+        if (open) {
+          activeForm = open.closest("[data-archive-form]");
+          nameText.textContent = open.dataset.openArchive;
+          modal.classList.remove("hidden");
+          modal.setAttribute("aria-hidden", "false");
+          requestAnimationFrame(() => {
+            modal.classList.add("flex", "opacity-100");
+            panel.classList.remove("translate-y-4");
+          });
+          return;
+        }
+
+        if (e.target.closest("[data-close-archive]") || e.target === modal) closeArchive();
+        if (e.target.closest("[data-confirm-archive]") && activeForm) activeForm.submit();
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && modal?.getAttribute("aria-hidden") === "false") closeArchive();
+      });
+    })();
+
     document.addEventListener("click", e => {
       const add = e.target.closest("[data-open-add]");
       const closeAdd = e.target.closest("[data-close-add]");
